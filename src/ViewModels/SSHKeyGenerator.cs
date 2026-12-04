@@ -104,7 +104,11 @@ namespace SourceGit.ViewModels
             if (HasErrors)
                 return null;
 
+#if ANDROID
+            var dir = Path.Combine(Native.AndroidBackend.Home, ".ssh");
+#else
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ssh");
+#endif
             if (!Directory.Exists(dir))
             {
                 try
@@ -122,7 +126,11 @@ namespace SourceGit.ViewModels
             var passphrase = _usePassphrase ? _passphrase : string.Empty;
             var keyFile = Path.Combine(dir, _name);
             var start = new ProcessStartInfo();
+#if ANDROID
+            start.FileName = Path.Combine(Native.AndroidBackend.Bin, "ssh-keygen");
+#else
             start.FileName = "ssh-keygen";
+#endif
             start.Arguments = $"-q {type} -N {passphrase.Quoted()} -C {_email.Quoted()} -f {keyFile.Quoted()}";
             start.UseShellExecute = false;
             start.CreateNoWindow = true;

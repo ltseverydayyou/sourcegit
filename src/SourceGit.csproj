@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
-    <ApplicationManifest>App.manifest</ApplicationManifest>
-    <ApplicationIcon>App.ico</ApplicationIcon>
+    <OutputType Condition="'$(SourceGitAndroid)' != 'true'">WinExe</OutputType>
+    <TargetFramework Condition="'$(SourceGitAndroid)' != 'true'">net10.0</TargetFramework>
+    <ApplicationManifest Condition="'$(SourceGitAndroid)' != 'true'">App.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="'$(SourceGitAndroid)' != 'true'">App.ico</ApplicationIcon>
     <Version>$([System.IO.File]::ReadAllText("$(MSBuildProjectDirectory)\\..\\VERSION"))</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
@@ -19,19 +19,56 @@
     <RepositoryType>Public</RepositoryType>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(DisableAOT)' != 'true'">
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(DisableAOT)' != 'true' and '$(SourceGitAndroid)' != 'true'">
     <PublishAot>true</PublishAot>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>link</TrimMode>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX')) and '$(SourceGitAndroid)' != 'true'">
     <SupportedOSPlatformVersion>13.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(DisableUpdateDetection)' == 'true'">
     <DefineConstants>$(DefineConstants);DISABLE_UPDATE_DETECTION</DefineConstants>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(SourceGitAndroid)' == 'true'">
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <SupportedOSPlatformVersion>30</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <ApplicationId>io.gitlab.ltseverydayyou.sourcegit</ApplicationId>
+    <ApplicationTitle>SourceGit</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>2026.25-android.1</ApplicationDisplayVersion>
+    <AndroidManifest>Android/AndroidManifest.xml</AndroidManifest>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <AndroidUseAapt2>true</AndroidUseAapt2>
+    <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <UseInterpreter>false</UseInterpreter>
+    <EnableLLVM>false</EnableLLVM>
+    <DefineConstants>$(DefineConstants);DISABLE_UPDATE_DETECTION</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(SourceGitAndroid)' == 'true'">
+    <PackageReference Include="Avalonia.Android" Version="11.3.22" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Android" Version="3.119.4" />
+    <AndroidResource Remove="Resources/**/*" />
+    <AndroidResource Include="Android/Resources/**/*" Link="Resources/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="Android/Assets/**/*" Link="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Remove="Views/Launcher.axaml.cs" />
+    <AvaloniaXaml Remove="Views/Launcher.axaml" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(SourceGitAndroid)' != 'true'">
+    <Compile Remove="Android/**/*.cs" />
+    <AvaloniaXaml Remove="Android/**/*.axaml" />
+  </ItemGroup>
 
   <ItemGroup>
     <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::Now.ToString('o'))" />

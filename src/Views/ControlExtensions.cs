@@ -24,9 +24,15 @@ namespace SourceGit.Views
             return null;
         }
 
+#if ANDROID
+        public static Control GetDialogOwner(this Control control) => App.Mobile;
+#else
+        public static Window GetDialogOwner(this Control control) => TopLevel.GetTopLevel(control) as Window;
+#endif
+
         public static async Task CopyTextAsync(this Control control, string text)
         {
-            var topLevel = TopLevel.GetTopLevel(control) as Window;
+            var topLevel = TopLevel.GetTopLevel(control);
             if (topLevel == null)
                 return;
 
@@ -37,8 +43,50 @@ namespace SourceGit.Views
             }
             catch (Exception e)
             {
-                await new Alert().ShowAsync(topLevel, "Failed to copy text to clipboard: " + e.Message, true);
+                await new Alert().ShowAsync(control.GetDialogOwner(), "Failed to copy text to clipboard: " + e.Message, true);
             }
+        }
+
+        public static string LocalFolder(Avalonia.Platform.Storage.IStorageItem item)
+        {
+#if ANDROID
+            var path = Native.AndroidBackend.GetLocalPath(item);
+            if (string.IsNullOrEmpty(path) || !System.IO.Directory.Exists(path))
+                throw new System.IO.IOException("Choose a local folder and enable Shared storage access from the SourceGit menu.");
+            return path;
+#else
+            return item is { Path: { IsAbsoluteUri: true } uri } ? uri.LocalPath : item?.Path.ToString();
+#endif
+        }
+
+        public static async Task<string> LocalFileAsync(Avalonia.Platform.Storage.IStorageFile file)
+        {
+#if ANDROID
+            var local = Native.AndroidBackend.GetLocalPath(file);
+            if (System.IO.File.Exists(local))
+                return local;
+
+            var id = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(file.Path.ToString())));
+            var dir = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(Native.AndroidBackend.Home, "imports", id));
+            var name = System.IO.Path.GetFileName(file.Name);
+            var dest = System.IO.Path.Combine(dir.FullName, name);
+            var temp = System.IO.Path.Combine(dir.FullName, Guid.NewGuid().ToString("N"));
+            try
+            {
+                using var input = await file.OpenReadAsync();
+                using (var output = System.IO.File.Open(temp, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write))
+                    await input.CopyToAsync(output);
+                System.IO.File.SetUnixFileMode(temp, System.IO.UnixFileMode.UserRead | System.IO.UnixFileMode.UserWrite);
+                System.IO.File.Move(temp, dest, true);
+            }
+            finally
+            {
+                System.IO.File.Delete(temp);
+            }
+            return dest;
+#else
+            return await Task.FromResult(file.Path.LocalPath);
+#endif
         }
 
         public static Path CreateMenuIcon(this Control control, string iconKey)
@@ -71,6 +119,7 @@ namespace SourceGit.Views
                 window.DataContext = data;
             }
 
+#if !ANDROID
             do
             {
                 var owner = TopLevel.GetTopLevel(control) as Window;
@@ -92,15 +141,15 @@ namespace SourceGit.Views
                     window.Position = centeredRect.Position;
                 }
             } while (false);
-
+#endif
             window.Show();
         }
 
         public static Task ShowDialogAsync(this Control control, object data)
         {
-            var owner = TopLevel.GetTopLevel(control) as Window;
+            var owner = control.GetDialogOwner();
             if (owner == null)
-                return null;
+                return Task.CompletedTask;
 
             if (data is ChromelessWindow window)
                 return window.ShowDialog(owner);
@@ -112,7 +161,7 @@ namespace SourceGit.Views
                 return window.ShowDialog(owner);
             }
 
-            return null;
+            return Task.CompletedTask;
         }
     }
 }

@@ -164,7 +164,11 @@ namespace SourceGit.Commands
         protected ProcessStartInfo CreateGitStartInfo(bool redirect)
         {
             var useSetSid = CancellationToken.CanBeCanceled && Native.OS.SupportSetSid();
+#if ANDROID
+            var selfExecFile = Native.AndroidBackend.Bridge;
+#else
             var selfExecFile = Environment.ProcessPath;
+#endif
             var builder = new StringBuilder(2048);
 
             if (useSetSid)
@@ -204,6 +208,11 @@ namespace SourceGit.Commands
                 start.StandardErrorEncoding = Encoding.UTF8;
             }
 
+#if ANDROID
+            start.Environment["GIT_ASKPASS"] = selfExecFile;
+            start.Environment["SSH_ASKPASS"] = selfExecFile;
+            Native.AndroidBackend.SetGitEnvironment(start, SSHKey);
+#else
             // Force using this app as SSH askpass program
             start.Environment.Add("SSH_ASKPASS", selfExecFile); // Can not use parameter here, because it invoked by SSH with `exec`
             start.Environment.Add("SSH_ASKPASS_REQUIRE", "prefer");
@@ -215,6 +224,7 @@ namespace SourceGit.Commands
             if (!start.Environment.ContainsKey("GIT_SSH_COMMAND") && !string.IsNullOrEmpty(SSHKey))
                 start.Environment.Add("GIT_SSH_COMMAND", $"ssh -i '{SSHKey}' -o AddKeysToAgent=yes");
 
+#endif
             // Force the C locale on Unix, so that git's output (including fatal errors) can always be parsed.
             if (!OperatingSystem.IsWindows())
             {

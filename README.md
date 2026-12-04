@@ -6,6 +6,10 @@
 [![latest](https://img.shields.io/github/v/release/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/releases/latest)
 [![downloads](https://img.shields.io/github/downloads/sourcegit-org/sourcegit/total)](https://github.com/sourcegit-org/sourcegit/releases)
 
+## Android
+
+This fork includes SourceGit for ARM64 Android 11 and newer. Get the signed APK from the [Android release](https://gitlab.com/ltseverydayyou/sourcegit/-/releases), or see [Android setup and build instructions](build/android/README.md).
+
 ## Screenshots
 
 * Dark Theme

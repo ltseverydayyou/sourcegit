@@ -406,7 +406,7 @@ namespace SourceGit.Views
             {
                 vm.NavigateTo(parents[0].SHA);
             }
-            else if (parents.Count > 1 && TopLevel.GetTopLevel(this) is Window owner)
+            else if (parents.Count > 1 && this.GetDialogOwner() is { } owner)
             {
                 var dialog = new GotoRevisionSelector();
                 dialog.RevisionList.ItemsSource = parents;
@@ -449,7 +449,7 @@ namespace SourceGit.Views
             {
                 vm.NavigateTo(children[0].SHA);
             }
-            else if (children.Count > 1 && TopLevel.GetTopLevel(this) is Window owner)
+            else if (children.Count > 1 && this.GetDialogOwner() is { } owner)
             {
                 var dialog = new GotoRevisionSelector();
                 dialog.RevisionList.ItemsSource = children;
@@ -960,7 +960,7 @@ namespace SourceGit.Views
                     if (picker.Count == 1)
                     {
                         var folder = picker[0];
-                        var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder.Path.ToString();
+                        var folderPath = ControlExtensions.LocalFolder(folder);
                         var succ = false;
                         for (var i = 0; i < selected.Count; i++)
                         {
@@ -1397,7 +1397,7 @@ namespace SourceGit.Views
                     if (selected.Count == 1)
                     {
                         var folder = selected[0];
-                        var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder.Path.ToString();
+                        var folderPath = ControlExtensions.LocalFolder(folder);
                         var succ = await repo.SaveCommitAsPatchAsync(commit, folderPath);
                         if (succ)
                             repo.SendNotification(App.Text("SaveAsPatchSuccess"));

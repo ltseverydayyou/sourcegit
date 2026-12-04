@@ -237,7 +237,7 @@ namespace SourceGit.Views
             {
                 var selected = await StorageProvider.OpenFilePickerAsync(options);
                 if (selected is { Count: 1 })
-                    ViewModels.Preferences.Instance.ThemeOverrides = selected[0].Path.LocalPath;
+                    ViewModels.Preferences.Instance.ThemeOverrides = await ControlExtensions.LocalFileAsync(selected[0]);
             }
             catch (Exception ex)
             {
@@ -267,7 +267,7 @@ namespace SourceGit.Views
                 var selected = await StorageProvider.OpenFilePickerAsync(options);
                 if (selected is { Count: 1 })
                 {
-                    ViewModels.Preferences.Instance.GitInstallPath = selected[0].Path.LocalPath;
+                    ViewModels.Preferences.Instance.GitInstallPath = await ControlExtensions.LocalFileAsync(selected[0]);
                     UpdateGitVersion();
                 }
             }
@@ -288,7 +288,7 @@ namespace SourceGit.Views
                 if (selected.Count == 1)
                 {
                     var folder = selected[0];
-                    var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString();
+                    var folderPath = ControlExtensions.LocalFolder(folder);
                     ViewModels.Preferences.Instance.GitDefaultCloneDir = folderPath;
                 }
             }
@@ -318,7 +318,7 @@ namespace SourceGit.Views
             {
                 var selected = await StorageProvider.OpenFilePickerAsync(options);
                 if (selected is { Count: 1 })
-                    GPGExecutableFile = selected[0].Path.LocalPath;
+                    GPGExecutableFile = await ControlExtensions.LocalFileAsync(selected[0]);
             }
             catch (Exception ex)
             {
@@ -353,7 +353,7 @@ namespace SourceGit.Views
             {
                 var selected = await StorageProvider.OpenFilePickerAsync(options);
                 if (selected is { Count: 1 })
-                    ViewModels.Preferences.Instance.ShellOrTerminalPath = selected[0].Path.LocalPath;
+                    ViewModels.Preferences.Instance.ShellOrTerminalPath = await ControlExtensions.LocalFileAsync(selected[0]);
             }
             catch (Exception ex)
             {
@@ -384,7 +384,7 @@ namespace SourceGit.Views
             {
                 var selected = await StorageProvider.OpenFilePickerAsync(options);
                 if (selected is { Count: 1 })
-                    ViewModels.Preferences.Instance.ExternalMergeToolPath = selected[0].Path.LocalPath;
+                    ViewModels.Preferences.Instance.ExternalMergeToolPath = await ControlExtensions.LocalFileAsync(selected[0]);
             }
             catch (Exception ex)
             {
@@ -525,7 +525,7 @@ namespace SourceGit.Views
             {
                 var selected = await StorageProvider.OpenFilePickerAsync(options);
                 if (selected is { Count: 1 } && sender is Button { DataContext: Models.CustomAction action })
-                    action.Executable = selected[0].Path.LocalPath;
+                    action.Executable = await ControlExtensions.LocalFileAsync(selected[0]);
             }
             catch (Exception ex)
             {

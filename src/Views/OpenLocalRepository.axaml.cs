@@ -42,7 +42,7 @@ namespace SourceGit.Views
                 if (selected.Count == 1)
                 {
                     var folder = selected[0];
-                    vm.RepoPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString();
+                    vm.RepoPath = ControlExtensions.LocalFolder(folder);
                 }
             }
             catch (Exception exception)

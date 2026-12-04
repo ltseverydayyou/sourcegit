@@ -33,7 +33,7 @@ namespace SourceGit.Views
                     if (selected.Count == 1)
                     {
                         var folder = selected[0];
-                        var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString();
+                        var folderPath = ControlExtensions.LocalFolder(folder);
                         selector.Path = folderPath;
                     }
                 }
@@ -52,7 +52,7 @@ namespace SourceGit.Views
 
                 var selected = await topLevel.StorageProvider.OpenFilePickerAsync(options);
                 if (selected.Count == 1)
-                    selector.Path = selected[0].Path.LocalPath;
+                    selector.Path = await ControlExtensions.LocalFileAsync(selected[0]);
             }
 
             e.Handled = true;

@@ -681,13 +681,17 @@ namespace SourceGit.Views
 
         private void OnOpenConventionalCommitHelper(object _, RoutedEventArgs e)
         {
-            var owner = TopLevel.GetTopLevel(this) as Window;
+            var owner = this.GetDialogOwner();
             if (owner == null)
                 return;
 
             var conventionalTypesOverride = owner switch
             {
+#if ANDROID
+                MobileShell { DataContext: ViewModels.Launcher { ActivePage: { Data: ViewModels.Repository repo } } } => repo.Settings.ConventionalTypesOverride,
+#else
                 Launcher { DataContext: ViewModels.Launcher { ActivePage: { Data: ViewModels.Repository repo } } } => repo.Settings.ConventionalTypesOverride,
+#endif
                 RepositoryConfigure { DataContext: ViewModels.RepositoryConfigure config } => config.ConventionalTypesOverride,
                 CommitMessageEditor editor => editor.ConventionalTypesOverride,
                 _ => string.Empty
@@ -788,7 +792,7 @@ namespace SourceGit.Views
 
         private void DoOpenAIAssistant(ViewModels.Repository repo, AI.Service service, List<Models.Change> changes)
         {
-            var owner = TopLevel.GetTopLevel(this) as Window;
+            var owner = this.GetDialogOwner();
             if (owner == null)
                 return;
 

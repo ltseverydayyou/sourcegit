@@ -12,7 +12,11 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+#if ANDROID
+        public async Task ShowAsync(Control owner, string message, bool isError)
+#else
         public async Task ShowAsync(Window owner, string message, bool isError)
+#endif
         {
             var title = isError ? App.Text("Launcher.Error") : App.Text("Launcher.Info");
             Title = title;

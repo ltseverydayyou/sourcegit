@@ -90,6 +90,7 @@ namespace SourceGit.Views
         {
             base.OnLoaded(e);
             UpdateLeftSidebarLayout();
+            UpdateMobileNavigation();
         }
 
         private async void OnOpenConfigure(object sender, RoutedEventArgs e)
@@ -547,8 +548,44 @@ namespace SourceGit.Views
             }
         }
 
+        private void OnMobileNavigation(object sender, RoutedEventArgs e)
+        {
+            _mobileSidebar = !_mobileSidebar;
+            if (DataContext is ViewModels.Repository { Histories: { IsSearchingCommits: true } histories })
+            {
+                histories.IsSearchingCommits = false;
+                _mobileSidebar = false;
+            }
+            UpdateMobileNavigation();
+        }
+
+        private void UpdateMobileNavigation()
+        {
+#if ANDROID
+            if (RepositoryBody == null)
+                return;
+            var search = _isCommitSearchPanelVisible;
+            var side = _mobileSidebar && !search;
+            var navigation = search || side;
+            RepositorySidebar.IsVisible = side;
+            RepositorySearch.IsVisible = search;
+            RepositoryDivider.IsVisible = false;
+            RepositoryPane.IsVisible = !navigation;
+            RepositoryBody.ColumnDefinitions[0].MinWidth = 0;
+            RepositoryBody.ColumnDefinitions[0].Width = navigation ? GridLength.Star : new GridLength(0);
+            RepositoryBody.ColumnDefinitions[2].MinWidth = 0;
+            RepositoryBody.ColumnDefinitions[2].Width = navigation ? new GridLength(0) : GridLength.Star;
+            if (side)
+                UpdateLeftSidebarLayout();
+#endif
+        }
+
         private void CalculateSidebarWidth()
         {
+#if ANDROID
+            UpdateMobileNavigation();
+            return;
+#else
             var layout = ViewModels.Preferences.Instance.Layout;
             if (_isCommitSearchPanelVisible)
             {
@@ -565,8 +602,10 @@ namespace SourceGit.Views
                 SidebarMinWidth = 0;
                 SidebarWidth = new GridLength(0, GridUnitType.Pixel);
             }
+#endif
         }
 
+        private bool _mobileSidebar;
         private bool _isNormalSidebarVisible = true;
         private bool _isCommitSearchPanelVisible = false;
         private double _sidebarMinWidth = 200;

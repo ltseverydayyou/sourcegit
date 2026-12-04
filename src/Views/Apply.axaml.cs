@@ -35,7 +35,7 @@ namespace SourceGit.Views
 
             var selected = await topLevel.StorageProvider.OpenFilePickerAsync(options);
             if (selected.Count == 1)
-                TxtPatchFile.Text = selected[0].Path.LocalPath;
+                TxtPatchFile.Text = await ControlExtensions.LocalFileAsync(selected[0]);
 
             e.Handled = true;
         }

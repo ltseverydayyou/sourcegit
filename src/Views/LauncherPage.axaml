@@ -9,7 +9,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SourceGit.Views.LauncherPage"
              x:DataType="vm:LauncherPage">
-  <Grid RowDefinitions="36,*" Background="{DynamicResource Brush.ToolBar}">
+  <Grid RowDefinitions="{OnPlatform '36,*', Android='48,*'}" Background="{DynamicResource Brush.ToolBar}">
     <!-- ToolBar -->
     <Border Grid.Row="0"
             Background="Transparent"
@@ -21,7 +21,10 @@
           </DataTemplate>
 
           <DataTemplate DataType="vm:Repository">
-            <v:RepositoryToolbar/>
+            <ScrollViewer HorizontalScrollBarVisibility="{OnPlatform Disabled, Android=Hidden}"
+                          VerticalScrollBarVisibility="Disabled">
+              <v:RepositoryToolbar/>
+            </ScrollViewer>
           </DataTemplate>
         </ContentControl.DataTemplates>
       </ContentControl>
@@ -79,7 +82,8 @@
               PointerPressed="OnMaskClicked"
               IsVisible="{Binding Popup, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-      <Grid RowDefinitions="Auto,Auto,*" Width="560" HorizontalAlignment="Center">
+      <Grid RowDefinitions="Auto,Auto,*" Width="{OnPlatform 560, Android=NaN}" MaxWidth="560"
+            HorizontalAlignment="{OnPlatform Center, Android=Stretch}">
         <!-- Popup -->
         <Grid Grid.Row="0" Margin="6,0,6,6">
           <Border Background="Transparent"

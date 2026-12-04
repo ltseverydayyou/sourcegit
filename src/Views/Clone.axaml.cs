@@ -55,7 +55,7 @@ namespace SourceGit.Views
                 if (selected.Count == 1)
                 {
                     var folder = selected[0];
-                    var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString();
+                    var folderPath = ControlExtensions.LocalFolder(folder);
                     TxtParentFolder.Text = folderPath;
                 }
             }
@@ -88,7 +88,7 @@ namespace SourceGit.Views
 
             var selected = await toplevel.StorageProvider.OpenFilePickerAsync(options);
             if (selected.Count == 1)
-                TxtSshKey.Text = selected[0].Path.LocalPath;
+                TxtSshKey.Text = await ControlExtensions.LocalFileAsync(selected[0]);
 
             e.Handled = true;
         }

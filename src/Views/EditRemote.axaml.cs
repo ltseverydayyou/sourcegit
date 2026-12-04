@@ -35,7 +35,7 @@ namespace SourceGit.Views
 
             var selected = await toplevel.StorageProvider.OpenFilePickerAsync(options);
             if (selected.Count == 1)
-                TxtSshKey.Text = selected[0].Path.LocalPath;
+                TxtSshKey.Text = await ControlExtensions.LocalFileAsync(selected[0]);
 
             e.Handled = true;
         }

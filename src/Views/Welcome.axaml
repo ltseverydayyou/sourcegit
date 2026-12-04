@@ -11,9 +11,9 @@
              x:DataType="vm:Welcome">
   <Grid RowDefinitions="*,Auto" Margin="8">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="1*"/>
-      <ColumnDefinition Width="2*" MinWidth="600"/>
-      <ColumnDefinition Width="1*"/>
+      <ColumnDefinition Width="{OnPlatform 1*, Android=0}"/>
+      <ColumnDefinition Width="2*" MinWidth="{OnPlatform 600, Android=0}"/>
+      <ColumnDefinition Width="{OnPlatform 1*, Android=0}"/>
     </Grid.ColumnDefinitions>
 
     <!-- Managed Repositories -->

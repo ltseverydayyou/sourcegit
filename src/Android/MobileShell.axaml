@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:SourceGit"
+             xmlns:v="using:SourceGit.Views"
+             xmlns:vm="using:SourceGit.ViewModels"
+             x:Class="SourceGit.Views.MobileShell" x:DataType="vm:Launcher">
+  <Grid Background="{DynamicResource Brush.Window}">
+    <Grid x:Name="PageHost" RowDefinitions="52,*">
+      <Border Background="{DynamicResource Brush.TitleBar}" Padding="8,4">
+        <Grid ColumnDefinitions="44,*,44,44">
+          <Button Classes="icon_button" Width="44" Height="44" Click="Home" AutomationProperties.Name="Repositories">
+            <Path Width="18" Height="18" Data="{StaticResource Icons.Folder.Open}"/>
+          </Button>
+          <ComboBox Grid.Column="1" Margin="4,0" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                    ItemsSource="{Binding Pages}" SelectedItem="{Binding ActivePage, Mode=TwoWay}"
+                    AutomationProperties.Name="Open repository tabs">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="vm:LauncherPage">
+                <TextBlock Text="{Binding Node.Name, FallbackValue=Repositories, TargetNullValue=Repositories}" TextTrimming="CharacterEllipsis"/>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Grid.Column="2" Classes="icon_button" Width="44" Height="44" Click="Workspaces" AutomationProperties.Name="Workspaces">
+            <Path Width="18" Height="18" Data="{StaticResource Icons.Workspace}"/>
+          </Button>
+          <Button Grid.Column="3" Classes="icon_button" Width="44" Height="44" AutomationProperties.Name="Menu">
+            <TextBlock Text="⋮" FontSize="26"/>
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="New repository" Click="NewRepository"/>
+                <MenuItem Header="Close tab" Click="CloseTab"/>
+                <Separator/>
+                <MenuItem Header="{DynamicResource Text.Preferences}" Command="{x:Static s:App.OpenPreferencesCommand}"/>
+                <MenuItem Header="{DynamicResource Text.SSHKeyHelper}" Command="{x:Static s:App.OpenSSHKeyHelperCommand}"/>
+                <MenuItem Header="Shared storage access" Click="Storage"/>
+                <MenuItem Header="{DynamicResource Text.About}" Command="{x:Static s:App.OpenAboutCommand}"/>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+      </Border>
+      <v:LauncherPage Grid.Row="1" DataContext="{Binding ActivePage}"/>
+    </Grid>
+    <Grid x:Name="DialogHost"/>
+  </Grid>
+</UserControl>

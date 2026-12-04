@@ -16,7 +16,7 @@ namespace SourceGit.Views
             if (DataContext is not ViewModels.Push push)
                 return;
 
-            var launcher = this.FindAncestorOfType<Launcher>();
+            var launcher = this.GetDialogOwner();
             if (launcher == null)
                 return;
 

@@ -114,6 +114,12 @@
         </ListBoxItem>
       </ListBox>
       
+      <Button Grid.Row="1" Classes="icon_button" Width="40" Height="44"
+              Margin="4,0" VerticalAlignment="Top" IsVisible="{OnPlatform False, Android=True}"
+              AutomationProperties.Name="Branches, remotes, and tags" Click="OnMobileNavigation">
+        <Path Width="17" Height="17" Data="{StaticResource Icons.Branch.Add}"/>
+      </Button>
+
       <Button Grid.Row="2"
               Classes="icon_button"
               Width="40" Height="40"
@@ -267,7 +273,7 @@
           </Grid>
 
           <!-- Main Body -->
-          <Grid Grid.Row="1" Background="{DynamicResource Brush.Window}">
+          <Grid x:Name="RepositoryBody" Grid.Row="1" Background="{DynamicResource Brush.Window}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="{Binding #ThisControl.SidebarWidth, Mode=TwoWay}" MinWidth="{Binding #ThisControl.SidebarMinWidth, Mode=OneWay}"/>
               <ColumnDefinition Width="Auto"/>
@@ -275,7 +281,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Sidebar (Branches/Remotes/Tags/Submodules/Worktrees) -->
-            <Grid Grid.Column="0" RowDefinitions="Auto,*" IsVisible="{Binding #ThisControl.IsNormalSidebarVisible, Mode=OneWay}">
+            <Grid x:Name="RepositorySidebar" Grid.Column="0" RowDefinitions="Auto,*" IsVisible="{Binding #ThisControl.IsNormalSidebarVisible, Mode=OneWay}">
               <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
                 <!-- Hide Sidebar -->
                 <ToggleButton Grid.Column="0"
@@ -625,13 +631,13 @@
             </Grid>
 
             <!-- Commit Search Panel -->
-            <v:CommitSearchView Grid.Column="0"
+            <v:CommitSearchView x:Name="RepositorySearch" Grid.Column="0"
                                 Margin="6,0,4,0"
                                 DataContext="{Binding Histories.SearchCommitContext, Mode=OneWay}"
                                 IsVisible="{Binding #ThisControl.IsCommitSearchPanelVisible, Mode=OneWay}"/>
 
             <!-- Splitter -->
-            <GridSplitter Grid.Column="1"
+            <GridSplitter x:Name="RepositoryDivider" Grid.Column="1"
                           Width="3" MinWidth="3" MaxWidth="3"
                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                           Background="Transparent"
@@ -647,7 +653,7 @@
             </GridSplitter>
 
             <!-- Right Page -->
-            <Grid Grid.Column="2">
+            <Grid x:Name="RepositoryPane" Grid.Column="2">
               <!-- Dashboard (History) Page -->
               <Border IsVisible="{Binding IsDashboardVisible, Mode=OneWay}" PropertyChanged="OnRightPagePropertyChanged">
                 <Grid RowDefinitions="Auto,Auto,*" Background="{DynamicResource Brush.SubPanel}">

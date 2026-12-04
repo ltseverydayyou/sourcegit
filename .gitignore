@@ -45,3 +45,6 @@ SourceGit.app/
 build.command
 src/Properties/launchSettings.json
 *.lscache
+
+/src/Android/Native/
+/src/Android/Assets/native-licenses/

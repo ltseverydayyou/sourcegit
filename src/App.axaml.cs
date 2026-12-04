@@ -20,6 +20,7 @@ namespace SourceGit
     public partial class App : Application
     {
         #region App Entry Point
+#if !ANDROID
         [STAThread]
         public static void Main(string[] args)
         {
@@ -54,6 +55,12 @@ namespace SourceGit
         {
             var builder = AppBuilder.Configure<App>();
             builder.UsePlatformDetect();
+            return ConfigureAppBuilder(builder);
+        }
+#endif
+
+        public static AppBuilder ConfigureAppBuilder(AppBuilder builder)
+        {
             builder.LogToTrace();
             builder.WithInterFont();
             builder.With(new FontManagerOptions()
@@ -73,10 +80,18 @@ namespace SourceGit
         }
         #endregion
 
+#if ANDROID
+        public static Views.MobileShell Mobile { get; private set; }
+        public static Control DialogOwner => Mobile;
+#else
+        public static Window DialogOwner =>
+            (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+#endif
+
         #region Utility Functions
         public static async Task<bool> AskConfirmAsync(string message, Models.ConfirmButtonType buttonType = Models.ConfirmButtonType.OkCancel)
         {
-            if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+            if (DialogOwner is { } owner)
             {
                 var confirm = new Views.Confirm();
                 confirm.SetData(message, buttonType);
@@ -88,7 +103,7 @@ namespace SourceGit
 
         public static async Task<Models.ConfirmEmptyCommitResult> AskConfirmEmptyCommitAsync(bool hasLocalChanges, bool hasSelectedUnstaged)
         {
-            if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+            if (DialogOwner is { } owner)
             {
                 var confirm = new Views.ConfirmEmptyCommit();
                 confirm.TxtMessage.Text = Text(hasLocalChanges ? "ConfirmEmptyCommit.WithLocalChanges" : "ConfirmEmptyCommit.NoLocalChanges");
@@ -229,10 +244,15 @@ namespace SourceGit
 
         public static void Quit(int exitCode)
         {
+#if ANDROID
+            ViewModels.Preferences.Instance.Save();
+            Native.AndroidBackend.Finish();
+#else
             if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
                 desktop.Shutdown(exitCode);
             else
                 Environment.Exit(exitCode);
+#endif
         }
         #endregion
 
@@ -249,6 +269,18 @@ namespace SourceGit
 
         public override void OnFrameworkInitializationCompleted()
         {
+#if ANDROID
+            if (ApplicationLifetime is ISingleViewApplicationLifetime mobile)
+            {
+                Native.OS.SetupExternalTools();
+                Models.AvatarManager.Instance.Start();
+                ViewModels.Preferences.Instance.SetCanModify();
+                _launcher = new ViewModels.Launcher(null);
+                Mobile = new Views.MobileShell { DataContext = _launcher };
+                mobile.MainView = Mobile;
+                Native.MobileGitBridge.Start();
+            }
+#else
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 BindingPlugins.DataValidators.RemoveAt(0);
@@ -275,11 +307,13 @@ namespace SourceGit
 
                 TryLaunchAsNormal(desktop);
             }
+#endif
+            base.OnFrameworkInitializationCompleted();
         }
         #endregion
 
         #region Launch Ways
-        private static bool TryLaunchAsRebaseTodoEditor(string[] args, out int exitCode)
+        internal static bool TryLaunchAsRebaseTodoEditor(string[] args, out int exitCode)
         {
             exitCode = -1;
 
@@ -306,7 +340,7 @@ namespace SourceGit
             return true;
         }
 
-        private static bool TryLaunchAsRebaseMessageEditor(string[] args, out int exitCode)
+        internal static bool TryLaunchAsRebaseMessageEditor(string[] args, out int exitCode)
         {
             exitCode = -1;
 
@@ -338,6 +372,7 @@ namespace SourceGit
             return true;
         }
 
+#if !ANDROID
         private bool TryLaunchAsFileHistoryViewer(IClassicDesktopStyleApplicationLifetime desktop)
         {
             var args = desktop.Args;
@@ -531,6 +566,7 @@ namespace SourceGit
                 Check4Update();
 #endif
         }
+#endif
         #endregion
 
         #region Check for Updates
@@ -581,7 +617,7 @@ namespace SourceGit
             {
                 Dispatcher.UIThread.Invoke(async () =>
                 {
-                    if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+                    if (DialogOwner is { } owner)
                     {
                         var ctx = new ViewModels.SelfUpdate { Data = data };
                         var dialog = new Views.SelfUpdate() { DataContext = ctx };
@@ -596,7 +632,9 @@ namespace SourceGit
         }
         #endregion
 
+#if !ANDROID
         private Models.IpcChannel _ipcChannel = null;
+#endif
         private ViewModels.Launcher _launcher = null;
         private ResourceDictionary _activeLocale = null;
         private ResourceDictionary _themeOverrides = null;

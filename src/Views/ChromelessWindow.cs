@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if !ANDROID
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -181,3 +182,4 @@ namespace SourceGit.Views
         }
     }
 }
+#endif

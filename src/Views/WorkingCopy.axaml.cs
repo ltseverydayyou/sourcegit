@@ -16,11 +16,35 @@ namespace SourceGit.Views
         public WorkingCopy()
         {
             InitializeComponent();
+#if ANDROID
+            var toggle = new Button
+            {
+                Content = "Review and commit",
+                Margin = new Avalonia.Thickness(4, 2),
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center
+            };
+            WorkingLayout.RowDefinitions = RowDefinitions.Parse("42,*");
+            WorkingLayout.ColumnDefinitions = ColumnDefinitions.Parse("*");
+            WorkingDivider.IsVisible = false;
+            Grid.SetRow(ChangeListPane, 1);
+            Grid.SetColumn(CommitPane, 0);
+            Grid.SetRow(CommitPane, 1);
+            CommitPane.IsVisible = false;
+            toggle.Click += (_, _) =>
+            {
+                var review = !CommitPane.IsVisible;
+                CommitPane.IsVisible = review;
+                ChangeListPane.IsVisible = !review;
+                toggle.Content = review ? "Changed files" : "Review and commit";
+            };
+            WorkingLayout.Children.Add(toggle);
+#endif
         }
 
         private void OnMainLayoutSizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (sender is not Grid grid)
+            if (OperatingSystem.IsAndroid() || sender is not Grid grid)
                 return;
 
             var layout = ViewModels.Preferences.Instance.Layout;
@@ -1412,7 +1436,7 @@ namespace SourceGit.Views
 
         private void DoOpenAIAssistant(ViewModels.Repository repo, AI.Service serivce, List<Models.Change> changes)
         {
-            var owner = TopLevel.GetTopLevel(this) as Window;
+            var owner = this.GetDialogOwner();
             if (owner == null)
                 return;
 

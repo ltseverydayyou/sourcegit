@@ -31,7 +31,7 @@ namespace SourceGit.Views
 
             var selected = await StorageProvider.OpenFilePickerAsync(options);
             if (selected.Count == 1 && DataContext is ViewModels.RepositoryConfigure vm)
-                vm.ConventionalTypesOverride = selected[0].Path.LocalPath;
+                vm.ConventionalTypesOverride = await ControlExtensions.LocalFileAsync(selected[0]);
 
             e.Handled = true;
         }
@@ -46,7 +46,7 @@ namespace SourceGit.Views
 
             var selected = await StorageProvider.OpenFilePickerAsync(options);
             if (selected.Count == 1 && sender is Button { DataContext: Models.CustomAction action })
-                action.Executable = selected[0].Path.LocalPath;
+                action.Executable = await ControlExtensions.LocalFileAsync(selected[0]);
 
             e.Handled = true;
         }

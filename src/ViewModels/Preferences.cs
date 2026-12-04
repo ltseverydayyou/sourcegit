@@ -651,8 +651,14 @@ namespace SourceGit.ViewModels
         private void PrepareGit()
         {
             var path = Native.OS.GitExecutable;
+#if ANDROID
+            GitInstallPath = Native.OS.FindGitExecutable();
+            if (string.IsNullOrEmpty(GitDefaultCloneDir))
+                GitDefaultCloneDir = Native.AndroidBackend.Repositories;
+#else
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
                 GitInstallPath = Native.OS.FindGitExecutable();
+#endif
         }
 
         private void PrepareShellOrTerminal()

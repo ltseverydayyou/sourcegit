@@ -146,6 +146,9 @@ namespace SourceGit.Native
 
         static OS()
         {
+#if ANDROID
+            _backend = new AndroidBackend();
+#else
             if (OperatingSystem.IsWindows())
             {
                 _backend = new Windows();
@@ -166,6 +169,7 @@ namespace SourceGit.Native
             {
                 throw new PlatformNotSupportedException();
             }
+#endif
         }
 
         public static void SetupBasicDirectories()
