@@ -50,6 +50,7 @@
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
     <UseInterpreter>false</UseInterpreter>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
     <EnableLLVM>false</EnableLLVM>
     <DefineConstants>$(DefineConstants);DISABLE_UPDATE_DETECTION</DefineConstants>
   </PropertyGroup>
@@ -107,10 +108,13 @@
   </ItemGroup>
 
   <Target BeforeTargets="GetAssemblyAttributes" Name="GenVersionInfo">
-    <Exec Command="git describe --abbrev=8 --dirty" ConsoleToMsBuild="True" IgnoreExitCode="true">
+    <Exec Condition="'$(SourceGitAndroid)' != 'true'" Command="git describe --abbrev=8 --dirty" ConsoleToMsBuild="True" IgnoreExitCode="true">
       <Output PropertyName="FriendlyVersion" TaskParameter="ConsoleOutput" />
     </Exec>
 
+    <PropertyGroup Condition="'$(SourceGitAndroid)' == 'true'">
+      <FriendlyVersion>$(ApplicationDisplayVersion)</FriendlyVersion>
+    </PropertyGroup>
     <ItemGroup>
       <AssemblyMetadata Include="FriendlyVersion" Value="$([System.String]::Copy('$(FriendlyVersion)').Replace('g', '').Trim())" />
     </ItemGroup>

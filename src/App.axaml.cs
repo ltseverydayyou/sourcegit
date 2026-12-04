@@ -62,21 +62,25 @@ namespace SourceGit
         public static AppBuilder ConfigureAppBuilder(AppBuilder builder)
         {
             builder.LogToTrace();
-            builder.WithInterFont();
             builder.With(new FontManagerOptions()
             {
                 DefaultFamilyName = "fonts:Inter#Inter"
             });
-            builder.ConfigureFonts(manager =>
-            {
-                var monospace = new EmbeddedFontCollection(
-                    new Uri("fonts:SourceGit", UriKind.Absolute),
-                    new Uri("avares://SourceGit/Resources/Fonts", UriKind.Absolute));
-                manager.AddFontCollection(monospace);
-            });
+#if !ANDROID
+            builder.WithInterFont();
+            builder.ConfigureFonts(AddMonospaceFonts);
+#endif
 
             Native.OS.SetupApp(builder);
             return builder;
+        }
+
+        private static void AddMonospaceFonts(FontManager manager)
+        {
+            var monospace = new EmbeddedFontCollection(
+                new Uri("fonts:SourceGit", UriKind.Absolute),
+                new Uri("avares://SourceGit/Resources/Fonts", UriKind.Absolute));
+            manager.AddFontCollection(monospace);
         }
         #endregion
 
@@ -259,6 +263,11 @@ namespace SourceGit
         #region Overrides
         public override void Initialize()
         {
+#if ANDROID
+            var fonts = FontManager.Current;
+            fonts.AddFontCollection(new Avalonia.Fonts.Inter.InterFontCollection());
+            AddMonospaceFonts(fonts);
+#endif
             AvaloniaXamlLoader.Load(this);
 
             var pref = ViewModels.Preferences.Instance;

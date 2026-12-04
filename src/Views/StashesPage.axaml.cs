@@ -13,11 +13,18 @@ namespace SourceGit.Views
         public StashesPage()
         {
             InitializeComponent();
+#if ANDROID
+            StashesLayout.RowDefinitions = RowDefinitions.Parse("*,*");
+            StashesLayout.ColumnDefinitions = ColumnDefinitions.Parse("*");
+            StashDivider.IsVisible = false;
+            Grid.SetColumn(StashDiffPane, 0);
+            Grid.SetRow(StashDiffPane, 1);
+#endif
         }
 
         private void OnMainLayoutSizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (sender is not Grid grid)
+            if (OperatingSystem.IsAndroid() || sender is not Grid grid)
                 return;
 
             var layout = ViewModels.Preferences.Instance.Layout;

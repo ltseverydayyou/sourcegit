@@ -19,13 +19,13 @@ namespace SourceGit.Models
         {
             get;
             set;
-        } = true;
+        } = !OperatingSystem.IsAndroid();
 
         public bool IsSHAColumnVisibleInHistory
         {
             get;
             set;
-        } = true;
+        } = !OperatingSystem.IsAndroid();
 
         public bool IsAuthorTimeColumnVisibleInHistory
         {
@@ -37,7 +37,7 @@ namespace SourceGit.Models
         {
             get;
             set;
-        } = true;
+        } = !OperatingSystem.IsAndroid();
 
         public double AuthorColumnWidth
         {

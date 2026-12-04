@@ -25,7 +25,14 @@ namespace SourceGit.Views
 
             var selected = await toplevel.StorageProvider.SaveFilePickerAsync(options);
             if (selected != null)
+            {
+#if ANDROID
+                if (DataContext is ViewModels.Archive archive)
+                    archive.SetDestination(selected);
+#else
                 TxtSaveFile.Text = selected.Path.LocalPath;
+#endif
+            }
 
             e.Handled = true;
         }

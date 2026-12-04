@@ -8,7 +8,8 @@
              x:DataType="vm:Welcome">
   <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0">
     <StackPanel Grid.Column="0" Orientation="Horizontal">
-      <Button Classes="icon_button" Width="32" Command="{Binding Clone}">
+      <Button Classes="icon_button" Width="{OnPlatform 32, Android=76}" Command="{Binding Clone}"
+              AutomationProperties.Name="Clone">
         <ToolTip.Tip>
           <TextBlock>
             <Run Text="{DynamicResource Text.Welcome.Clone}"/>
@@ -16,10 +17,14 @@
             <Run Text="{OnPlatform Ctrl+R, macOS=⌘+R}" FontSize="11" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
           </TextBlock>
         </ToolTip.Tip>
-        <Path Width="16" Height="16" Data="{StaticResource Icons.Clone}" Margin="0,4,0,0"/>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Path Width="16" Height="16" Data="{StaticResource Icons.Clone}" Margin="0,4,0,0"/>
+          <TextBlock Text="Clone" IsVisible="{OnPlatform False, Android=True}"/>
+        </StackPanel>
       </Button>
 
-      <Button Classes="icon_button" Width="32" Command="{Binding OpenLocalRepository}">
+      <Button Classes="icon_button" Width="{OnPlatform 32, Android=76}" Command="{Binding OpenLocalRepository}"
+              AutomationProperties.Name="Open">
         <ToolTip.Tip>
           <TextBlock>
             <Run Text="{DynamicResource Text.Welcome.OpenOrInit}"/>
@@ -27,7 +32,10 @@
             <Run Text="{OnPlatform Ctrl+L, macOS=⌘+L}" FontSize="11" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
           </TextBlock>
         </ToolTip.Tip>
-        <Path Width="14" Height="14" Data="{StaticResource Icons.Folder.Open}" Margin="0,2,0,0"/>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Path Width="14" Height="14" Data="{StaticResource Icons.Folder.Open}" Margin="0,2,0,0"/>
+          <TextBlock Text="Open" IsVisible="{OnPlatform False, Android=True}"/>
+        </StackPanel>
       </Button>
 
       <Button Classes="icon_button" Width="32" Command="{Binding OpenTerminal}">

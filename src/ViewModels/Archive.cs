@@ -11,7 +11,15 @@ namespace SourceGit.ViewModels
         public string SaveFile
         {
             get => _saveFile;
-            set => SetProperty(ref _saveFile, value, true);
+            set
+            {
+                if (SetProperty(ref _saveFile, value, true))
+                {
+#if ANDROID
+                    _destination = null;
+#endif
+                }
+            }
         }
 
         public object BasedOn
@@ -44,6 +52,16 @@ namespace SourceGit.ViewModels
             BasedOn = tag;
         }
 
+#if ANDROID
+        public void SetDestination(Avalonia.Platform.Storage.IStorageFile file)
+        {
+            SaveFile = file.Name;
+            _destination = file;
+        }
+
+        private Avalonia.Platform.Storage.IStorageFile _destination;
+#endif
+
         public override async Task<bool> Sure()
         {
             using var lockWatcher = _repo.LockWatcher();
@@ -52,11 +70,41 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Archive");
             Use(log);
 
-            var succ = await new Commands.Archive(_repo.FullPath, _revision, _saveFile)
-                .Use(log)
-                .ExecAsync();
+            var path = _saveFile;
+#if ANDROID
+            var destination = _destination;
+            if (destination != null)
+                path = Path.Combine(Native.OS.BasicDirectories.CacheDir, $"archive-{Guid.NewGuid():N}.zip");
+#endif
 
-            log.Complete();
+            bool succ;
+            try
+            {
+                succ = await new Commands.Archive(_repo.FullPath, _revision, path)
+                    .Use(log)
+                    .ExecAsync();
+#if ANDROID
+                if (succ && destination != null)
+                {
+                    await using var input = File.OpenRead(path);
+                    await using var output = await destination.OpenWriteAsync();
+                    await input.CopyToAsync(output);
+                }
+#endif
+            }
+            catch (Exception ex)
+            {
+                _repo.SendNotification(ex.Message, true);
+                succ = false;
+            }
+            finally
+            {
+#if ANDROID
+                if (destination != null)
+                    File.Delete(path);
+#endif
+                log.Complete();
+            }
 
             if (succ)
                 _repo.SendNotification($"Save archive to : {_saveFile}");

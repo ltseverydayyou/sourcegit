@@ -10,6 +10,8 @@ namespace SourceGit.Converters
 {
     public static class StringConverters
     {
+        public static readonly FuncValueConverter<string, bool> IsNullOrWhitespace = new(string.IsNullOrWhiteSpace);
+
         public class ToLocaleConverter : IValueConverter
         {
             public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

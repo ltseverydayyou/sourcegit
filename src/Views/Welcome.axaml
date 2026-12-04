@@ -208,7 +208,7 @@
     <Border Grid.Row="1" Grid.Column="1"
             Margin="0,8,0,0"
             HorizontalAlignment="Center" VerticalAlignment="Center"
-            IsVisible="{OnPlatform True, Linux=False}">
+            IsVisible="{OnPlatform True, Linux=False, Android=False}">
       <TextBlock Classes="italic"
                  FontSize="12"
                  Text="{DynamicResource Text.Welcome.DragDropTip}"

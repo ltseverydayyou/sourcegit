@@ -88,10 +88,9 @@ NEEDS_LIBICONV =
 HAVE_DEV_TTY = YesPlease
 NO_GECOS_IN_PWENT = YesPlease
 PTHREAD_LIBS =
-CURL_CFLAGS = -I$work/sys/include
 CURL_LDFLAGS = -L$work/sys/lib -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz
 CFG
-    make -j "$jobs" git git-remote-http git-shell
+    make -j "$jobs" CURL_CFLAGS="-I$work/sys/include" git git-remote-http git-shell
     cp git "$output/libsourcegit_git.so"
     cp git-remote-http "$output/libsourcegit_http.so"
     cp git-shell "$output/libsourcegit_gitshell.so"

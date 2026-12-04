@@ -59,16 +59,18 @@ namespace SourceGit.Views
 #endif
         }
 
-        public static async Task<string> LocalFileAsync(Avalonia.Platform.Storage.IStorageFile file)
+        public static async Task<string> LocalFileAsync(Avalonia.Platform.Storage.IStorageFile file, bool privateCopy = false)
         {
 #if ANDROID
             var local = Native.AndroidBackend.GetLocalPath(file);
-            if (System.IO.File.Exists(local))
+            if (!privateCopy && System.IO.File.Exists(local))
                 return local;
 
             var id = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(file.Path.ToString())));
             var dir = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(Native.AndroidBackend.Home, "imports", id));
             var name = System.IO.Path.GetFileName(file.Name);
+            if (string.IsNullOrEmpty(name) || name is "." or "..")
+                name = "import";
             var dest = System.IO.Path.Combine(dir.FullName, name);
             var temp = System.IO.Path.Combine(dir.FullName, Guid.NewGuid().ToString("N"));
             try

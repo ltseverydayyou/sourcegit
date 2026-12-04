@@ -3,6 +3,7 @@
              xmlns:s="using:SourceGit"
              xmlns:v="using:SourceGit.Views"
              xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:c="using:SourceGit.Converters"
              x:Class="SourceGit.Views.MobileShell" x:DataType="vm:Launcher">
   <Grid Background="{DynamicResource Brush.Window}">
     <Grid x:Name="PageHost" RowDefinitions="52,*">
@@ -16,7 +17,15 @@
                     AutomationProperties.Name="Open repository tabs">
             <ComboBox.ItemTemplate>
               <DataTemplate DataType="vm:LauncherPage">
-                <TextBlock Text="{Binding Node.Name, FallbackValue=Repositories, TargetNullValue=Repositories}" TextTrimming="CharacterEllipsis"/>
+                <Panel>
+                  <TextBlock Text="{Binding Node.Name}" TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding Node.Name, Converter={x:Static c:StringConverters.IsNotNullOrWhitespace}}"/>
+                  <TextBlock Text="Repositories">
+                    <TextBlock.IsVisible>
+                      <Binding Path="Node.Name" Converter="{x:Static c:StringConverters.IsNullOrWhitespace}"/>
+                    </TextBlock.IsVisible>
+                  </TextBlock>
+                </Panel>
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
