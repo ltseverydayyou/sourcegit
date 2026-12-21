@@ -8,7 +8,7 @@
 
 ## Android
 
-This fork includes SourceGit for ARM64 Android 11 and newer. Get the signed APK from the [Android release](https://gitlab.com/ltseverydayyou/sourcegit/-/releases), or see [Android setup and build instructions](build/android/README.md).
+This fork includes SourceGit for ARM64 Android 11 and newer. Get the signed APK from the [Android release](https://github.com/ltseverydayyou/sourcegit/releases), or see [Android setup and build instructions](build/android/README.md).
 
 ## Screenshots
 
